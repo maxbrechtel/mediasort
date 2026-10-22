@@ -114,16 +114,26 @@ mkdir -p /media/Downloads/usenet/incomplete \
 
 ## 5. Mullvad-Zugangsdaten
 
-Gluetun nutzt WireGuard. Auf mullvad.net im Konto unter **WireGuard-Konfiguration**
-einen Schlüssel erzeugen (Plattform Linux, beliebiger Standort) und die
-Konfigurationsdatei ansehen:
+Gluetun nutzt WireGuard. Das Schlüsselpaar entsteht auf der VM, nur der öffentliche
+Schlüssel geht zu Mullvad:
 
-- `PrivateKey` → `MULLVAD_WIREGUARD_KEY` in `.env`
-- `Address` (z. B. `10.64.12.34/32`; stehen IPv4 und IPv6 darin, nur die
-  IPv4-Adresse) → `MULLVAD_WIREGUARD_ADDRESS`
+```bash
+apt install -y wireguard-tools
+cd /opt/medien && umask 077
+wg genkey > /tmp/mv.key
+sed -i "s|^MULLVAD_WIREGUARD_KEY=.*|MULLVAD_WIREGUARD_KEY=$(cat /tmp/mv.key)|" .env
+wg pubkey < /tmp/mv.key      # öffentlicher Schlüssel, den Mullvad verlangt
+shred -u /tmp/mv.key
+```
 
-Den Standort bestimmt `VPN_COUNTRY` in `.env`, nicht die Datei. Mullvad begrenzt die
-Zahl der Schlüssel pro Konto: einen eigenen Schlüssel nur für diese VM erzeugen.
+Den öffentlichen Schlüssel auf mullvad.net unter **WireGuard-Konfiguration → Schlüssel
+hochladen** eintragen. Mullvad zeigt dann die zugewiesene Adresse (z. B.
+`10.64.12.34/32`; bei IPv4 und IPv6 nur die IPv4-Adresse) für
+`MULLVAD_WIREGUARD_ADDRESS` in `.env`.
+
+Den Standort bestimmt `VPN_COUNTRY` in `.env` (hier `Switzerland`). Mullvad
+begrenzt die Zahl der Schlüssel pro Konto: einen eigenen Schlüssel nur für diese VM
+erzeugen.
 
 ## 6. Container starten
 
