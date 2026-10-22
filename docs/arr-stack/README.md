@@ -32,7 +32,7 @@ Internet ◄── ExpressVPN ◄── gluetun ◄── sabnzbd, prowlarr, son
                                │
 Heimnetz (Plex, Browser) ◄─────┘  nur das in HOME_SUBNET eingetragene Netz
 
-VM selbst ──► UNAS (SMB), Systemupdates, docker pull   (ohne VPN)
+VM selbst ──► UNAS (NFS), Systemupdates, docker pull   (ohne VPN)
 ```
 
 - Gluetun baut den VPN auf. Die anderen Container nutzen über
@@ -57,30 +57,26 @@ In Proxmox VE eine neue VM mit Debian:
 
 ```bash
 apt update && apt full-upgrade -y
-apt install -y cifs-utils curl
+apt install -y nfs-common curl sudo
 curl -fsSL https://get.docker.com | sh
 ```
 
 ## 4. Freigabe `Medien` einbinden
 
-In der UniFi-Oberfläche dem SMB-Benutzer Lese- und Schreibrechte auf `Medien` geben.
+In UniFi Drive eine **NFS-Freigabe** für `Medien` anlegen, beschränkt auf die IP der
+VM, mit Lese- und Schreibzugriff. Es gibt keine Zugangsdaten: Der Zugriff hängt an der
+IP, deshalb der VM eine feste IP geben (DHCP-Reservierung). Den Exportpfad zeigt
+`showmount -e IP-DES-UNAS` (Paket `nfs-common`).
 
-Zugangsdaten ablegen:
-
-```bash
-cat > /root/.smb-unas <<'EOF'
-username=DEIN_SMB_BENUTZER
-password=DEIN_SMB_PASSWORT
-EOF
-chmod 600 /root/.smb-unas
-```
-
-In `/etc/fstab` **eine einzige** Zeile ergänzen (`UNAS` durch Name oder IP
-ersetzen):
+In `/etc/fstab` **eine einzige** Zeile ergänzen (Exportpfad und IP anpassen):
 
 ```
-//UNAS/Medien  /media  cifs  credentials=/root/.smb-unas,uid=1000,gid=1000,file_mode=0660,dir_mode=0770,vers=3.1.1,iocharset=utf8,_netdev,nofail  0  0
+IP-DES-UNAS:/volume/<ID>/.srv/.unifi-drive/Medien/.data  /media  nfs  vers=3,nconnect=4,hard,_netdev,nofail,x-systemd.mount-timeout=30  0  0
 ```
+
+`vers=3` ist nötig: Mit NFSv4 meldet der UNAS „No such file or directory“. Der UNAS
+ordnet alle Zugriffe selbst einem festen Benutzer zu (`uid`/`gid` in der fstab gibt
+es bei NFS nicht); `PUID`/`PGID` im Stack haben darauf keinen Einfluss.
 
 Nicht die Unterordner einzeln einbinden: Dann wäre jedes Verschieben von
 `Downloads` in die Bibliothek eine Kopie über das Netz statt einer sofortigen
@@ -131,7 +127,8 @@ cp .env.example .env && chmod 600 .env
 nano .env        # Zugangsdaten, HOME_SUBNET, PUID/PGID eintragen
 ```
 
-`PUID`/`PGID` müssen zu `uid`/`gid` in der fstab-Zeile passen.
+`PUID`/`PGID` bestimmen den Benutzer in den Containern (Standard 1000). Die
+Dateirechte auf `/media` legt der UNAS fest, siehe Abschnitt 4.
 
 Den Konfigurationsordner von mediasort vorher anlegen, damit er `PUID:PGID`
 gehört (sonst legt Docker ihn als `root` an):
@@ -287,6 +284,6 @@ docker compose up -d --force-recreate
 Soll auch die VM selbst (Systemupdates, `docker pull`) nur über den VPN ins
 Internet, gibt es die ExpressVPN-App für Linux mit „Network Lock“ als
 Killswitch. Dann muss der Zugriff auf das lokale Netz erlaubt sein, sonst
-funktionieren die SMB-Einbindung und Plex nicht. Nachteile: Hängt der VPN,
+funktionieren die NFS-Einbindung und Plex nicht. Nachteile: Hängt der VPN,
 kommen auch keine Updates mehr durch, und die Ausnahmen fürs Heimnetz sind
 schwerer zu überprüfen. Für den Schutz der Downloads reicht die Gluetun-Variante.
