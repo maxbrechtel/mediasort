@@ -1,8 +1,8 @@
-# arr-Stack mit SABnzbd hinter ExpressVPN
+# arr-Stack mit SABnzbd hinter Mullvad VPN
 
 Diese Anleitung richtet auf Proxmox VE eine VM ein, in der mediasort, SABnzbd,
 Prowlarr, Sonarr und Radarr laufen. Der gesamte Internetverkehr dieser Programme
-geht über ExpressVPN. Fällt der VPN aus, sperrt ein Killswitch jeden Verkehr nach
+geht über Mullvad VPN (WireGuard). Fällt der VPN aus, sperrt ein Killswitch jeden Verkehr nach
 außen.
 
 Dateien in diesem Ordner:
@@ -28,7 +28,7 @@ Bibliothek festgelegt, wer umbenennt.
 ## 2. Wie der VPN eingebunden ist
 
 ```
-Internet ◄── ExpressVPN ◄── gluetun ◄── sabnzbd, prowlarr, sonarr, radarr, mediasort
+Internet ◄── Mullvad ◄── gluetun ◄── sabnzbd, prowlarr, sonarr, radarr, mediasort
                                │
 Heimnetz (Plex, Browser) ◄─────┘  nur das in HOME_SUBNET eingetragene Netz
 
@@ -112,11 +112,18 @@ mkdir -p /media/Downloads/usenet/incomplete \
          /media/Downloads/usenet/complete/movies
 ```
 
-## 5. ExpressVPN-Zugangsdaten
+## 5. Mullvad-Zugangsdaten
 
-Im ExpressVPN-Konto unter **„Manuelle Konfiguration“** → **OpenVPN** stehen ein
-eigener Benutzername und ein eigenes Passwort. Diese gehören in `.env`, **nicht**
-deine normalen Anmeldedaten.
+Gluetun nutzt WireGuard. Auf mullvad.net im Konto unter **WireGuard-Konfiguration**
+einen Schlüssel erzeugen (Plattform Linux, beliebiger Standort) und die
+Konfigurationsdatei ansehen:
+
+- `PrivateKey` → `MULLVAD_WIREGUARD_KEY` in `.env`
+- `Address` (z. B. `10.64.12.34/32`; stehen IPv4 und IPv6 darin, nur die
+  IPv4-Adresse) → `MULLVAD_WIREGUARD_ADDRESS`
+
+Den Standort bestimmt `VPN_COUNTRY` in `.env`, nicht die Datei. Mullvad begrenzt die
+Zahl der Schlüssel pro Konto: einen eigenen Schlüssel nur für diese VM erzeugen.
 
 ## 6. Container starten
 
@@ -282,7 +289,7 @@ docker compose up -d --force-recreate
 ## Anhang: VPN für die ganze VM statt nur für die Container
 
 Soll auch die VM selbst (Systemupdates, `docker pull`) nur über den VPN ins
-Internet, gibt es die ExpressVPN-App für Linux mit „Network Lock“ als
+Internet, gibt es die Mullvad-App für Linux mit „Always require VPN“ als
 Killswitch. Dann muss der Zugriff auf das lokale Netz erlaubt sein, sonst
 funktionieren die NFS-Einbindung und Plex nicht. Nachteile: Hängt der VPN,
 kommen auch keine Updates mehr durch, und die Ausnahmen fürs Heimnetz sind

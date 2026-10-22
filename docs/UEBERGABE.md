@@ -33,7 +33,7 @@ und gebaut wurde, damit eine neue Sitzung nahtlos weitermachen kann.
 - **Bestand:** Die Bibliothek wurde früher mit tinyMediaManager gepflegt. Es gibt also NFO-Dateien,
   `.deletedByTMM`-Ordner und einige Dubletten bzw. lose Dateien.
 - **Download-Programm:** Bisher keines. Geplant ist **SABnzbd** mit Usenet.
-- **VPN:** ExpressVPN über **Gluetun**. Nur die Container laufen über den VPN, mit Killswitch.
+- **VPN:** Mullvad VPN (WireGuard) über **Gluetun**. Nur die Container laufen über den VPN, mit Killswitch.
   Die VM selbst geht direkt ins Netz.
 
 ## 3. Offen beim Nutzer (vor der Einrichtung bestätigen)
@@ -63,7 +63,7 @@ Grundlage ist `docs/arr-stack/README.md`, Abschnitte 3 bis 13.
    Zugangsdaten in `/root/.smb-unas`. Den Container erst starten, wenn die Einbindung steht.
 3. **Docker** installieren und Ordner für SABnzbd anlegen: `/media/Downloads/usenet/...`
 4. **Stack starten** in `/opt/medien` mit `docker-compose.yml` und `.env` aus `docs/arr-stack`:
-   - Die ExpressVPN-OpenVPN-Zugangsdaten trägt der Nutzer selbst ein.
+   - Den Mullvad-WireGuard-Schlüssel und die Adresse trägt der Nutzer selbst ein.
    - `docker login ghcr.io -u maxbrechtel` mit einem Token mit `read:packages`, weil das
      Repository privat ist.
    - VPN und Killswitch prüfen, wie in Abschnitt 6 der Anleitung beschrieben.
@@ -87,7 +87,7 @@ Grundlage ist `docs/arr-stack/README.md`, Abschnitte 3 bis 13.
 ## 5. Arbeitsregeln (Wünsche des Nutzers)
 
 - **Sprache:** Kommunikation auf Deutsch.
-- **Passwörter:** SMB, ExpressVPN, TMDB-Schlüssel und Plex-Token trägt der Nutzer selbst ein.
+- **Passwörter:** Mullvad-Schlüssel, TMDB-Schlüssel und Plex-Token trägt der Nutzer selbst ein.
   Sie nicht im Chat abfragen.
 - **Rechte:** Auf dem Proxmox-Host und dem UNAS nicht eigenmächtig als root arbeiten, nur
   gemeinsam mit dem Nutzer. Auf der Medien-VM selbst ist das unkritisch.

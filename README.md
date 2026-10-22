@@ -5,7 +5,7 @@ nach einem festen Schema in einer Plex-Bibliothek ab. Bedient wird es über eine
 Weboberfläche im Heimnetz. Jede Änderung erscheint zuerst in einer Prüfliste und
 wird erst nach Bestätigung ausgeführt.
 
-> **Gemeinsamer Betrieb mit SABnzbd, Prowlarr, Sonarr und Radarr hinter ExpressVPN
+> **Gemeinsamer Betrieb mit SABnzbd, Prowlarr, Sonarr und Radarr hinter Mullvad VPN
 > (Gluetun)?** Dann nicht dieser Anleitung folgen, sondern
 > **[docs/arr-stack/README.md](docs/arr-stack/README.md)**. Dort laufen alle
 > Programme in einer VM, mediasort ist mit eingerichtet.

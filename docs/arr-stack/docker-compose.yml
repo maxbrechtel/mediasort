@@ -1,4 +1,4 @@
-# mediasort + arr-Stack hinter ExpressVPN (Gluetun)
+# mediasort + arr-Stack hinter Mullvad VPN (Gluetun, WireGuard)
 #
 # Alle Container teilen sich das Netzwerk von "gluetun". Fällt der VPN aus,
 # blockiert Gluetun jeden Verkehr nach außen (Killswitch).
@@ -16,9 +16,10 @@ services:
     devices:
       - /dev/net/tun:/dev/net/tun
     environment:
-      - VPN_SERVICE_PROVIDER=expressvpn
-      - OPENVPN_USER=${EXPRESSVPN_USER}
-      - OPENVPN_PASSWORD=${EXPRESSVPN_PASSWORD}
+      - VPN_SERVICE_PROVIDER=mullvad
+      - VPN_TYPE=wireguard
+      - WIREGUARD_PRIVATE_KEY=${MULLVAD_WIREGUARD_KEY}
+      - WIREGUARD_ADDRESSES=${MULLVAD_WIREGUARD_ADDRESS}
       - SERVER_COUNTRIES=${VPN_COUNTRY:-Germany}
       - FIREWALL_OUTBOUND_SUBNETS=${HOME_SUBNET}
       - TZ=Europe/Berlin
